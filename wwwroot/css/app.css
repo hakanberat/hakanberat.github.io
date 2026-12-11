@@ -1,0 +1,11 @@
+﻿/* Framework loading and error states. */
+.loading-shell { min-height: 100svh; display: grid; place-content: center; gap: 1.5rem; justify-items: center; background: #F7F5F0; color: #6D665D; font-family: Aptos, 'Segoe UI', Arial, sans-serif; }
+.loading-brand { color: #142238; font: 600 2.6rem/1 Georgia, 'Times New Roman', serif; letter-spacing: -.07em; }
+.loading-brand span { color: #786143; }
+.loading-track { width: 9rem; height: 1px; background: #D9D3C9; overflow: hidden; }
+.loading-track::after { content: ''; display: block; height: 100%; width: var(--blazor-load-percentage, 4%); background: #786143; transition: width .2s; }
+.loading-progress-text { font-size: .875rem; }
+.loading-progress-text::after { content: var(--blazor-load-percentage-text, 'Loading portfolio…'); }
+#blazor-error-ui { display: none; position: fixed; inset: auto 1rem 1rem; z-index: 1000; padding: 1rem 3rem 1rem 1.25rem; border: 1px solid #142238; background: #FCFBF8; color: #142238; box-shadow: 0 8px 30px #14223822; font: 1rem/1.6 Aptos, 'Segoe UI', Arial, sans-serif; }
+#blazor-error-ui .reload { color: var(--text); margin-inline-start: .75rem; text-decoration: underline; }
+#blazor-error-ui .dismiss { position: absolute; right: .5rem; top: .5rem; padding: .5rem; border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }

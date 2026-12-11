@@ -1,0 +1,93 @@
+@page "/projects/{Slug}"
+@inherits LocalizedComponent
+@using HakanBeratDemircan.Services
+
+@if (CurrentProject?.CaseStudy is { } study)
+{
+    <PageTitle>@CurrentProject.Name | Hakan Berat Demircan</PageTitle>
+
+    <article class="case-study">
+        <nav class="case-study-breadcrumb" aria-label="@T("Breadcrumb")">
+            <a href="projects">@T("Projects")</a><span aria-hidden="true">/</span><span aria-current="page">@CurrentProject.Name</span>
+        </nav>
+
+        <header class="case-study-hero reveal">
+            <div class="case-study-title">
+                <p class="section-kicker">@CurrentProject.Year · @T("Category_" + CurrentProject.Category) · @T("VerifiedRepositorySource")</p>
+                <h1>@CurrentProject.Name</h1>
+                <p>@study.Purpose.In(Language.CurrentLanguage)</p>
+                <div class="project-actions">
+                    <a class="btn-primary" href="@CurrentProject.GitHubUrl" target="_blank" rel="noopener noreferrer"><Icon Name="github" />@T("ViewRepository")</a>
+                    <a class="btn-secondary" href="projects">@T("BackToProjects")</a>
+                </div>
+            </div>
+            <aside class="case-study-summary" aria-label="@T("ProjectOverview")">
+                <dl>
+                    <div><dt>@T("Architecture")</dt><dd>@T(CurrentProject.ArchitectureKey)</dd></div>
+                    <div><dt>@T("Database")</dt><dd>@T(CurrentProject.DatabaseKey)</dd></div>
+                    <div><dt>@T("TechnologyStack")</dt><dd>@string.Join(" · ", CurrentProject.Technologies)</dd></div>
+                </dl>
+            </aside>
+        </header>
+
+        <section class="case-study-section architecture-section" aria-labelledby="architecture-title">
+            <div class="case-study-section-heading"><p class="section-kicker">@T("SystemFlow")</p><h2 id="architecture-title">@T("Architecture")</h2></div>
+            <ol class="architecture-flow">
+                @foreach (var item in study.ArchitectureSteps.Select((step, index) => (step, index)))
+                {
+                    <li><span>@($"{item.index + 1:00}")</span><strong>@item.step.In(Language.CurrentLanguage)</strong></li>
+                }
+            </ol>
+        </section>
+
+        <div class="case-study-columns">
+            <section class="case-study-section" aria-labelledby="features-title">
+                <div class="case-study-section-heading"><p class="section-kicker">@T("PurposeAndFeatures")</p><h2 id="features-title">@T("ImplementedScope")</h2></div>
+                <ul class="case-study-list">
+                    @foreach (var feature in study.Features) { <li>@feature.In(Language.CurrentLanguage)</li> }
+                </ul>
+            </section>
+            <section class="case-study-section" aria-labelledby="rules-title">
+                <div class="case-study-section-heading"><p class="section-kicker">@T("DomainRules")</p><h2 id="rules-title">@T("BusinessRules")</h2></div>
+                <ul class="case-study-list numbered">
+                    @foreach (var rule in study.BusinessRules) { <li>@rule.In(Language.CurrentLanguage)</li> }
+                </ul>
+            </section>
+        </div>
+
+        <section class="case-study-evidence" aria-label="@T("EngineeringEvidence")">
+            @foreach (var section in Evidence(study))
+            {
+                <article>
+                    <p class="section-kicker">@T(section.KickerKey)</p>
+                    <h2>@T(section.TitleKey)</h2>
+                    <p>@section.Copy.In(Language.CurrentLanguage)</p>
+                </article>
+            }
+        </section>
+    </article>
+
+    <ContactCallout />
+}
+else
+{
+    <PageTitle>@T("ProjectNotFound") | Hakan Berat Demircan</PageTitle>
+    <section class="not-found"><p class="section-kicker">404</p><h1>@T("ProjectNotFound")</h1><p>@T("ProjectNotFoundText")</p><div class="hero-buttons"><a class="btn-primary" href="projects">@T("BackToProjects")</a><a class="btn-secondary" href="">@T("BackHome")</a></div></section>
+}
+
+@code {
+    [Parameter]
+    public string Slug { get; set; } = string.Empty;
+
+    private PortfolioProject? CurrentProject => ProjectCatalog.FindBySlug(Slug) is { CaseStudy: not null } project ? project : null;
+
+    private static EvidenceSection[] Evidence(ProjectCaseStudy study) =>
+    [
+        new("DataLayer", "DataManagement", study.DataManagement),
+        new("TrustBoundaries", "SecurityPractices", study.Security),
+        new("Verification", "TestApproach", study.Testing),
+        new("DeliveryPipeline", "Delivery", study.Delivery)
+    ];
+
+    private sealed record EvidenceSection(string KickerKey, string TitleKey, LocalizedText Copy);
+}
